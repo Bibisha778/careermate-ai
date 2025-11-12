@@ -1,8 +1,8 @@
 export const runtime = "nodejs";
 import { NextResponse } from "next/server";
 
-type Exp = { title: string; company: string; start: string; end: string; bullets: string[]; };
-type Edu = { degree: string; school: string; year: string; };
+type Exp = { title: string; company: string; start: string; end: string; bullets: string[] };
+type Edu = { degree: string; school: string; year: string };
 
 function simpleFitScore(skills: string[], job: string) {
   const jobText = job.toLowerCase();
@@ -16,9 +16,7 @@ export async function POST(req: Request) {
   try {
     const apiKey = (process.env.OPENAI_API_KEY || "").trim();
     const model = (process.env.OPENAI_MODEL || "gpt-4o-mini").trim();
-    if (!apiKey) {
-      return NextResponse.json({ error: "Missing OPENAI_API_KEY" }, { status: 400 });
-    }
+    if (!apiKey) return NextResponse.json({ error: "Missing OPENAI_API_KEY" }, { status: 400 });
 
     const data = await req.json() as {
       fullName: string; email: string; phone: string; location: string;
@@ -76,10 +74,7 @@ Tone: ${data.tone || "professional"}`;
     const text = await resp.text();
     let json: any = null;
     try { json = JSON.parse(text); } catch {}
-
-    if (!resp.ok) {
-      return NextResponse.json({ error: "OpenAI error", status: resp.status, body: json || text }, { status: 400 });
-    }
+    if (!resp.ok) return NextResponse.json({ error: "OpenAI error", status: resp.status, body: json || text }, { status: 400 });
 
     const content: string = json.choices?.[0]?.message?.content || "";
     const marker = /(^|\n)#+\s*Cover Letter/i;
